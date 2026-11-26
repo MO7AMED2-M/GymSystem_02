@@ -1,0 +1,39 @@
+﻿using GymSystem_01.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.Identity.Client;
+
+namespace GymSystem_01.Context.Configurations
+{
+    public class GymUserConfigurations<T> : IEntityTypeConfiguration<T> where T : GymUser
+    {
+        public void Configure(EntityTypeBuilder<T> builder)
+        {
+            builder.Property(x => x.Name)
+                .HasColumnType("varchar")
+                .HasMaxLength(100);
+
+            builder.Property(x => x.Phone)
+                .HasColumnType("varchar")
+                .HasMaxLength(11);
+
+            builder.Property(x => x.Email)
+                .HasColumnType("varchar")
+                .HasMaxLength(100);
+
+            builder.ComplexProperty(x => x.Address);
+
+            builder.HasIndex(x => x.Email)
+                .IsUnique();    
+            builder.HasIndex(x => x.Phone)
+                .IsUnique();
+
+            builder.ToTable(T =>
+            {
+                T.HasCheckConstraint("CHK_GymUser_Email", "Email LIKE '_%@_%._%'");
+                T.HasCheckConstraint("CHK_GymUser_Phone", "LEN(Phone) = 11 AND (Phone Like '010' or Phone Like '011' or Phone Like '012' or Phone Like '015') ");
+            });
+
+        }
+    }
+}
